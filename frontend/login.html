@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Вход — Webhooker</title>
+  <meta name="description" content="Webhooker — журнал входящих вебхуков в реальном времени.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-page">
+  <div class="auth-backdrop" aria-hidden="true">
+    <div class="auth-glow auth-glow--one"></div>
+    <div class="auth-glow auth-glow--two"></div>
+    <div class="auth-grid"></div>
+  </div>
+
+  <div class="auth-shell">
+    <section class="auth-story" aria-label="О приложении Webhooker">
+      <a class="brand brand--large" href="login.html" aria-label="Webhooker — на главную">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M11 7v12.5a9 9 0 0 0 18 0V15" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M29 15v-4.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="29" cy="7" r="3" fill="currentColor"/>
+            <path d="M7 13h8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__name">Webhooker</span>
+      </a>
+
+      <div class="auth-story__content">
+        <p class="eyebrow"><span class="pulse-dot"></span> Приём вебхуков без лишнего кода</p>
+        <h1>Все входящие.<br><span>В одном месте.</span></h1>
+        <p class="auth-story__lead">
+          Один endpoint для любого сервиса. Смотрите тело, заголовки, IP и query-параметры
+          каждого запроса в живой таблице.
+        </p>
+
+        <div class="terminal" aria-hidden="true">
+          <div class="terminal__bar">
+            <span class="terminal__dot terminal__dot--red"></span>
+            <span class="terminal__dot terminal__dot--amber"></span>
+            <span class="terminal__dot terminal__dot--green"></span>
+            <span class="terminal__title">POST /webhook</span>
+            <span class="terminal__live">LIVE</span>
+          </div>
+          <div class="terminal__body">
+            <div class="terminal__line"><span class="terminal__muted">20:14:02</span> <span class="terminal__method">POST</span> <span class="terminal__path">/webhook</span></div>
+            <div class="terminal__line"><span class="terminal__key">ip</span> <span class="terminal__val">203.0.113.42</span></div>
+            <div class="terminal__line"><span class="terminal__key">stripe-signature</span> <span class="terminal__val">t=1728,v1=8f3a…</span></div>
+            <div class="terminal__line"><span class="terminal__key">body</span> <span class="terminal__val">{ "type": "payment_intent.succeeded" }</span></div>
+            <div class="terminal__line terminal__line--ok"><span class="terminal__check">✓</span> записано в журнал</div>
+          </div>
+        </div>
+
+        <ul class="auth-features">
+          <li><span>01</span> Любой HTTP-метод</li>
+          <li><span>02</span> Полный JSONL-лог</li>
+          <li><span>03</span> WebSocket в реальном времени</li>
+        </ul>
+      </div>
+
+      <p class="auth-story__foot">Self-hosted · один процесс · без базы данных</p>
+    </section>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-card__top">
+          <span class="auth-card__badge">Панель наблюдателя</span>
+          <span class="auth-card__lock" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="5" y="10" width="14" height="10" rx="2.5"/>
+              <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>
+            </svg>
+          </span>
+        </div>
+
+        <h2>Вход в журнал</h2>
+        <p class="auth-card__subtitle">Используйте логин и пароль, указанные при запуске бэкенда.</p>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login">Логин</label>
+            <input id="login" name="login" type="text" autocomplete="username" spellcheck="false"
+                   placeholder="admin" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Пароль</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password"
+                     placeholder="••••••••••" required>
+              <button class="icon-button password-toggle" id="password-toggle" type="button"
+                      aria-label="Показать пароль" aria-pressed="false">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" hidden>
+                  <path d="m3 3 18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.7M6.2 6.8A16.4 16.4 0 0 0 2.5 12S6 18 12 18c1.1 0 2.1-.2 3.1-.6"/>
+                  <path d="M9.5 9.7A3 3 0 0 0 14.3 14"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <details class="connection-settings">
+            <summary>
+              <span>Настройки подключения</span>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </summary>
+            <div class="field field--compact">
+              <label for="api-base">Адрес API</label>
+              <input id="api-base" name="api-base" type="url" spellcheck="false"
+                     placeholder="http://127.0.0.1:8000" inputmode="url">
+              <p class="field__hint">Бэкенд должен быть запущен отдельно. Адрес сохранится в браузере.</p>
+            </div>
+          </details>
+
+          <div class="form-error" id="form-error" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span id="form-error-text"></span>
+          </div>
+
+          <button class="button button--primary button--block" id="login-button" type="submit">
+            <span class="button__label">Открыть журнал</span>
+            <span class="button__spinner" hidden aria-hidden="true"></span>
+            <svg class="button__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="auth-card__note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12 3 4.5 6v5.5c0 4.3 3.2 7.8 7.5 9.5 4.3-1.7 7.5-5.2 7.5-9.5V6L12 3Z"/>
+            <path d="M9.3 12.1 11.2 14l3.7-4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Доступ к журналу защищён подписанным токеном. Вебхуки принимаются без авторизации.</span>
+        </div>
+      </div>
+
+      <p class="auth-panel__foot">Webhooker v1.0 · <span id="api-hint">http://127.0.0.1:8000</span></p>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

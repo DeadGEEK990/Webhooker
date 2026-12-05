@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Журнал вебхуков — Webhooker</title>
+  <meta name="description" content="Живой журнал входящих вебхуков: тело, заголовки, IP и query-параметры.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-page">
+  <a class="skip-link" href="#log-table">Перейти к журналу</a>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Webhooker">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M11 7v12.5a9 9 0 0 0 18 0V15" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M29 15v-4.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="29" cy="7" r="3" fill="currentColor"/>
+          <path d="M7 13h8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand__name">Webhooker</span>
+    </a>
+
+    <div class="topbar__center">
+      <div class="connection-pill" id="connection-pill" data-state="connecting" role="status" aria-live="polite">
+        <span class="connection-pill__dot"></span>
+        <span class="connection-pill__text" id="connection-text">Подключение…</span>
+      </div>
+      <span class="topbar__divider" aria-hidden="true"></span>
+      <span class="topbar__api" id="api-label">—</span>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="button button--ghost button--sm" id="copy-endpoint" type="button" title="Скопировать адрес вебхука">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>
+        </svg>
+        <span class="hide-sm">Endpoint</span>
+      </button>
+      <button class="button button--ghost button--sm" id="logout-button" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M14 8V6.5A2.5 2.5 0 0 0 11.5 4h-5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h5a2.5 2.5 0 0 0 2.5-2.5V16" stroke-linecap="round"/>
+          <path d="M10 12h10M17 8.5l3.5 3.5-3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="hide-sm">Выйти</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <section class="sidebar__section">
+        <div class="sidebar__heading">
+          <span>Обзор</span>
+          <button class="icon-button icon-button--sm" id="refresh-stats" type="button" aria-label="Обновить статистику" title="Обновить статистику">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__label">Всего записей</span>
+            <strong class="stat__value" id="stat-total">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">В памяти</span>
+            <strong class="stat__value" id="stat-loaded">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Наблюдатели</span>
+            <strong class="stat__value" id="stat-clients">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Uptime</span>
+            <strong class="stat__value stat__value--small" id="stat-uptime">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="sidebar__section">
+        <div class="sidebar__heading"><span>Endpoint</span></div>
+        <div class="endpoint-card">
+          <div class="endpoint-card__row">
+            <code id="endpoint-url">http://127.0.0.1:8000/webhook</code>
+            <button class="icon-button icon-button--sm" id="copy-endpoint-inline" type="button" aria-label="Скопировать endpoint" title="Скопировать endpoint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>
+              </svg>
+            </button>
+          </div>
+          <p>Отправьте сюда запрос любым HTTP-методом — он появится в журнале.</p>
+        </div>
+        <div class="endpoint-card endpoint-card--muted">
+          <div class="endpoint-card__label">Файл журнала</div>
+          <code class="endpoint-card__file" id="log-file">—</code>
+        </div>
+      </section>
+
+      <section class="sidebar__section sidebar__section--hint">
+        <div class="sidebar__heading"><span>Подсказка</span></div>
+        <div class="hint-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12 3a6.5 6.5 0 0 0-3.5 12v2.2h7V15A6.5 6.5 0 0 0 12 3Z" stroke-linejoin="round"/>
+            <path d="M9 20h6M10 17.5h4" stroke-linecap="round"/>
+          </svg>
+          <p>Нажмите на строку, чтобы раскрыть тело запроса, заголовки и query-параметры.</p>
+        </div>
+      </section>
+
+      <p class="sidebar__foot">Webhooker <span id="version-label">v1.0</span><br>Логи пишутся, даже если панель закрыта.</p>
+    </aside>
+
+    <main class="content">
+      <header class="content__header">
+        <div>
+          <p class="eyebrow"><span class="pulse-dot"></span> Живой поток</p>
+          <h1>Журнал вебхуков</h1>
+          <p class="content__lead">Последние входящие запросы, новые сверху. Данные обновляются по WebSocket.</p>
+        </div>
+        <div class="content__header-actions">
+          <button class="button button--ghost button--sm" id="export-button" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Экспорт
+          </button>
+          <button class="button button--danger button--sm" id="clear-button" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v5M14 11v5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Очистить
+          </button>
+        </div>
+      </header>
+
+      <section class="toolbar" aria-label="Фильтры журнала">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/>
+          </svg>
+          <input id="search-input" type="search" placeholder="Поиск по IP, пути, телу, заголовкам…" autocomplete="off" aria-label="Поиск по журналу">
+          <kbd class="search-field__kbd">/</kbd>
+        </div>
+        <label class="select-field">
+          <span>Метод</span>
+          <select id="method-filter" aria-label="Фильтр по HTTP-методу">
+            <option value="">Все</option>
+            <option value="POST">POST</option>
+            <option value="GET">GET</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+            <option value="HEAD">HEAD</option>
+            <option value="OPTIONS">OPTIONS</option>
+          </select>
+        </label>
+        <button class="button button--ghost button--sm toolbar__pause" id="pause-button" type="button" aria-pressed="false">
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 5v14M15 5v14" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <path d="m8 5 11 7-11 7V5Z" stroke-linejoin="round"/>
+          </svg>
+          <span id="pause-label">Пауза</span>
+          <span class="pause-count" id="pause-count" hidden>0</span>
+        </button>
+      </section>
+
+      <div class="active-filters" id="active-filters" hidden>
+        <span id="active-filters-text"></span>
+        <button type="button" id="reset-filters">Сбросить</button>
+      </div>
+
+      <section class="table-card" aria-labelledby="table-title">
+        <div class="table-card__head">
+          <div>
+            <h2 id="table-title">Входящие запросы</h2>
+            <p id="result-summary">Загрузка журнала…</p>
+          </div>
+          <div class="table-card__live">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>новые сверху</span>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="table-wrap">
+          <table class="log-table" id="log-table">
+            <thead>
+              <tr>
+                <th class="cell-expand" scope="col"><span class="sr-only">Раскрыть</span></th>
+                <th class="cell-time" scope="col">Время</th>
+                <th class="cell-method" scope="col">Метод</th>
+                <th class="cell-path" scope="col">Путь</th>
+                <th class="cell-ip" scope="col">IP отправителя</th>
+                <th class="cell-size" scope="col">Размер</th>
+                <th class="cell-type" scope="col">Тип</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <div class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 9v14a12 12 0 0 0 24 0V17" stroke-linecap="round"/>
+                <path d="M36 17v-5" stroke-linecap="round"/><circle cx="36" cy="8" r="3.5" fill="currentColor" stroke="none"/>
+                <path d="M8 15h8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 id="empty-title">Записей пока нет</h3>
+            <p id="empty-text">Отправьте первый вебхук на endpoint — он появится здесь автоматически.</p>
+            <button class="button button--ghost button--sm" id="empty-copy" type="button">Скопировать endpoint</button>
+          </div>
+        </div>
+
+        <footer class="table-footer">
+          <span id="shown-count">Показано 0</span>
+          <button class="button button--ghost button--sm" id="load-more" type="button" hidden>
+            Загрузить ещё
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </footer>
+      </section>
+
+      <p class="content__foot">Webhooker не заменяет очередь сообщений: журнал хранится в JSONL и памяти процесса.</p>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
